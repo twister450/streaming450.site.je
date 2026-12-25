@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Streaming450</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font for Crisp iOS-like Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'San Francisco', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       iOS 27 LIQUID GLASS DESIGN TOKENS & 120Hz GPU-ACCELERATED ANIMATIONS
+       ===================================================================== */
+    :root {
+      /* Fluid Spring-Physics Bezier (Soft, snappy, zero harshness) */
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --anim-speed: 0.45s;
+
+      /* Light (Bright) Mode Tokens */
+      --bg-base: #eef2f9;
+      --bg-mesh-1: rgba(56, 189, 248, 0.28);
+      --bg-mesh-2: rgba(167, 139, 250, 0.24);
+      --bg-mesh-3: rgba(244, 114, 182, 0.2);
+
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-bg-strong: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-shadow: 0 12px 36px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --glass-inner-glow: inset 0 0 24px rgba(255, 255, 255, 0.5);
+
+      --text-primary: #0f172a;
+      --text-secondary: rgba(15, 23, 42, 0.62);
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.14);
+      --pill-bg: rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      /* Dark Mode Tokens (Deep Obsidian Liquid Glass) */
+      --bg-base: #06080f;
+      --bg-mesh-1: rgba(56, 189, 248, 0.2);
+      --bg-mesh-2: rgba(139, 92, 246, 0.22);
+      --bg-mesh-3: rgba(16, 185, 129, 0.14);
+
+      --glass-bg: rgba(22, 27, 42, 0.52);
+      --glass-bg-strong: rgba(18, 22, 34, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --glass-inner-glow: inset 0 0 28px rgba(255, 255, 255, 0.04);
+
+      --text-primary: #f8fafc;
+      --text-secondary: rgba(248, 250, 252, 0.62);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --pill-bg: rgba(255, 255, 255, 0.09);
+    }
+
+    /* Respect reduced-motion / 60Hz toggle */
+    body.reduced-motion {
+      --anim-speed: 0.15s;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.5s var(--spring-ease), color 0.4s var(--spring-ease);
+    }
+
+    /* Ambient Liquid Mesh Background (GPU Layer) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.9;
+      will-change: transform;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      top: -120px;
+      left: -100px;
+      background: var(--bg-mesh-1);
+    }
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 30%;
+      right: -120px;
+      background: var(--bg-mesh-2);
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+    .orb-3 {
+      width: 460px;
+      height: 460px;
+      bottom: -140px;
+      left: 15%;
+      background: var(--bg-mesh-3);
+      animation-delay: -11s;
+      animation-duration: 25s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(38px, 46px, 0) scale(1.12); }
+    }
+
+    /* Liquid Glass Surface Utility */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-inner-glow);
+      transition:
+        background var(--anim-speed) var(--spring-ease),
+        border-color var(--anim-speed) var(--spring-ease),
+        box-shadow var(--anim-speed) var(--spring-ease),
+        transform 0.32s var(--spring-ease);
+    }
+
+    .liquid-glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(32px) saturate(210%);
+      -webkit-backdrop-filter: blur(32px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-inner-glow);
+    }
+
+    /* 120Hz Smooth Card Press & Hover Micro-interaction */
+    .movie-card {
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.38s var(--spring-ease), box-shadow 0.38s var(--spring-ease), opacity 0.45s var(--spring-ease);
+    }
+
+    .movie-card:hover {
+      transform: translate3d(0, -4px, 0) scale(1.012);
+    }
+
+    .movie-card:active {
+      transform: translate3d(0, 0, 0) scale(0.968);
+      transition-duration: 0.14s;
+    }
+
+    .movie-card .poster-img {
+      will-change: transform;
+      transition: transform 0.6s var(--spring-ease);
+    }
+
+    .movie-card:hover .poster-img {
+      transform: scale(1.055);
+    }
+
+    /* Liquid Button Interaction */
+    .liquid-btn {
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+      transition: transform 0.28s var(--spring-bounce), background 0.3s var(--spring-ease), box-shadow 0.3s var(--spring-ease);
+    }
+    .liquid-btn:active {
+      transform: scale(0.94);
+    }
+    .liquid-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.65s var(--spring-ease);
+      pointer-events: none;
+    }
+    .liquid-btn:hover::after {
+      transform: translateX(120%);
+    }
+
+    /* Staggered Spring Entrance */
+    @keyframes springUp {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .animate-spring-up {
+      animation: springUp 0.6s var(--spring-ease) both;
+    }
+
+    /* View Transitions */
+    .view-section {
+      transition: opacity 0.35s var(--spring-ease), transform 0.45s var(--spring-ease);
+      will-change: opacity, transform;
+    }
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* Dynamic Island Pill Animation */
+    #dynamic-island {
+      will-change: width, height, transform, border-radius;
+      transition:
+        width 0.48s var(--spring-bounce),
+        height 0.42s var(--spring-bounce),
+        border-radius 0.42s var(--spring-ease),
+        transform 0.3s var(--spring-ease);
+    }
+
+    /* Bottom Dock Active Pill Slider */
+    #nav-indicator {
+      will-change: transform, width;
+      transition: transform 0.48s var(--spring-bounce), width 0.42s var(--spring-ease);
+    }
+
+    /* Smooth Custom Toggle Switch */
+    .ios-switch {
+      width: 52px;
+      height: 31px;
+      border-radius: 9999px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.35s var(--spring-ease);
+    }
+    .ios-switch-thumb {
+      width: 25px;
+      height: 25px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      will-change: transform;
+      transition: transform 0.38s var(--spring-bounce);
+    }
+    .ios-switch[data-checked="true"] .ios-switch-thumb {
+      transform: translateX(21px);
+    }
+
+    /* Hide Scrollbar on Horizontal Chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30">
+
+
+  <!-- Ambient Liquid Mesh Gradient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- App Container (Centered Mobile-First Responsive Frame) -->
+  <div class="relative mx-auto w-full max-w-2xl min-h-screen flex flex-col">
+
+    <!-- =================================================================
+         1. TOP iOS 27 STATUS BAR + INTERACTIVE DYNAMIC ISLAND
+         ================================================================= -->
+    <header class="sticky top-0 z-50 px-4 pt-2 pb-2">
+      <div class="liquid-glass-strong rounded-[26px] px-4 h-12 flex items-center justify-between relative">
+        <!-- Left: Live Clock -->
+        <div class="flex items-center gap-1.5 min-w-[64px]">
+          <span id="live-clock" class="text-[14px] font-semibold tracking-tight tabular-nums">9:41</span>
+        </div>
+
+        <!-- Center: Dynamic Island Pill -->
+        <div
+          id="dynamic-island"
+          onclick="toggleIslandInfo()"
+          class="cursor-pointer bg-black text-white rounded-full h-[28px] w-[104px] px-2.5 flex items-center justify-center gap-2 overflow-hidden shadow-lg shadow-black/25 select-none"
+          title="Dynamic Island"
+        >
+          <span id="island-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
+          <span id="island-text" class="text-[11px] font-semibold tracking-tight whitespace-nowrap truncate"></span>✌︎㋡
+        </div>
+
+        <!-- Right: Signal, Wi-Fi, Battery Icons -->
+        <div class="flex items-center justify-end gap-2 min-w-[64px]">
+          <!-- Cellular Signal -->
+          <svg class="w-4 h-4 opacity-90" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="15" width="3.2" height="6" rx="1"></rect>
+            <rect x="7.5" y="11.5" width="3.2" height="9.5" rx="1"></rect>
+            <rect x="13" y="8" width="3.2" height="13" rx="1"></rect>
+            <rect x="18.5" y="4" width="3.2" height="17" rx="1"></rect>
+          </svg>
+          <!-- Wi-Fi -->
+          <svg class="w-4 h-4 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+          <!-- Battery -->
+          <div class="flex items-center gap-[1.5px]">
+            <div class="w-[22px] h-[11px] rounded-[3.5px] border border-current p-[1.5px] flex items-center opacity-90">
+              <div class="h-full w-[85%] rounded-[1.5px] bg-current"></div>
+            </div>
+            <div class="w-[2px] h-[4.5px] rounded-r-full bg-current opacity-70"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         MAIN CONTENT AREA (HOME VIEW & SETTINGS VIEW)
+         ================================================================= -->
+    <main class="flex-1 px-4 pt-2 pb-28">
+
+      <!-- ==================== HOME VIEW ==================== -->
+      <section id="view-home" class="view-section space-y-5">
+        
+        <!-- Title Row & Quick Theme Toggle -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em]" style="color: var(--text-secondary);">Telugu movies</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">✌︎㋡Movies⁴⁵⁰</h1>
+          </div>
+
+          <button
+            onclick="toggleTheme()"
+            aria-label="Toggle Dark or Bright Mode"
+            class="liquid-glass liquid-btn h-11 w-11 rounded-full flex items-center justify-center cursor-pointer"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <!-- Moon Icon (shown in bright mode) -->
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Featured Liquid Glass Hero Banner -->
+        <div class="liquid-glass rounded-[28px] overflow-hidden relative animate-spring-up">
+          <div class="relative h-48 sm:h-56 w-full">
+            <img
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTonVgk2S9Lq-ZuZuy3YFBIXs0jgKo16mMsu97jL6MzTG4DTrFtKxwZpT5x&s=10"
+              onerror="this.src='https://placehold.co/1200x600/0f172a/38bdf8?text=FEATURED+4K+HDR'"
+              alt="Featured Movie Banner"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-white mb-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Featured • Marvel studios
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-white leading-tight">AVENGERS</h2>DOOMSDAY
+                <p class="text-xs text-white/75 mt-0.5">2026 • Comming soon in online platform</p>
+              </div>
+              <!-- Featured Direct Download HREF Link -->
+              <a
+                href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTonVgk2S9Lq-ZuZuy3YFBIXs0jgKo16mMsu97jL6MzTG4DTrFtKxwZpT5x&s=10"
+                download
+                onclick="triggerDownloadToast('Aether Horizon (4K)')"
+                class="liquid-btn shrink-0 px-4 py-2.5 rounded-full bg-white text-slate-950 font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Get
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Bar + Category Filter Pills -->
+        <div class="space-y-3">
+          <div class="liquid-glass rounded-2xl px-3.5 h-12 flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" style="color: var(--text-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search movies by name..."
+              class="w-full bg-transparent outline-none text-sm font-medium placeholder:opacity-55"
+              style="color: var(--text-primary);"
+            />
+          </div>
+
+          <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Chips rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pt-1">
+          <h3 class="text-base font-bold tracking-tight">Telugu 2026 Movies</h3>
+          <span id="movie-count" class="text-xs font-medium px-2.5 py-1 rounded-full" style="background: var(--pill-bg); color: var(--text-secondary);">6 movies</span>
+        </div>
+
+        <!-- ===============================================================
+             2-COLUMN MOVIE GRID (Strict 2 columns on mobile & desktop)
+             =============================================================== -->
+        <div id="movie-grid" class="grid grid-cols-2 gap-3.5 sm:gap-4">
+          <!-- Movie cards injected dynamically from the MOVIES array below -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden liquid-glass rounded-3xl p-8 text-center">
+          <p class="text-sm font-semibold">No movies match your search.</p>
+          <p class="text-xs mt-1" style="color: var(--text-secondary);">Try clearing the search bar or switching categories.</p>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS VIEW ==================== -->
+      <section id="view-settings" class="view-section view-hidden space-y-5">
+        <div class="pt-1">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.14em]" style="color: var(--text-secondary);">Preferences</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Settings</h1>
+        </div>
+        <!-- Add Movie Link Group (Locked) -->
+        <div class="liquid-glass rounded-[26px] p-4 space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">PROTECTED SPACE</p>
+            <button
+              id="btn-lock-settings"
+              type="button"
+              onclick="lockSettings()"
+              class="hidden text-[11px] font-semibold px-3 py-1 rounded-full cursor-pointer"
+              style="background: var(--pill-bg); color: var(--text-secondary);"
+            >
+              Lock
+            </button>
+          </div>
+
+          <!-- LOCKED SCREEN -->
+          <div id="settings-lock-screen" class="space-y-3 px-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold">Only for Admin</p>
+                <p class="text-xs" style="color: var(--text-secondary);">Enter Admin PIN to unlock</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input
+                id="admin-pin-input"
+                type="password"
+                placeholder="Enter PIN "
+                class="flex-1 h-11 rounded-xl px-3.5 text-sm outline-none border"
+                style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                onkeydown="if(event.key==='Enter') unlockSettings()"
+              />
+              <button
+                type="button"
+                onclick="unlockSettings()"
+                class="liquid-btn h-11 px-5 rounded-xl bg-sky-500 text-white text-sm font-semibold shrink-0 cursor-pointer"
+              >
+                Unlock
+              </button>
+            </div>
+            <p id="pin-error-msg" class="hidden text-xs font-medium text-rose-400">Incorrect PIN. Try again.</p>
+          </div>
+
+          <!-- UNLOCKED CONTENT -->
+          <div id="settings-content" class="hidden space-y-4">
+            <form id="add-movie-form" onsubmit="handleAddMovie(event)" class="space-y-3 px-1">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 opacity-75">Movie Title *</label>
+                <input
+                  id="new-movie-title"
+                  type="text"
+                  required
+                  placeholder="e.g. Coolie"
+                  class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                  style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                />
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 opacity-75">Year</label>
+                  <input
+                    id="new-movie-year"
+                    type="text"
+                    value="2026"
+                    placeholder="2026"
+                    class="w-full rounded-xl px-3 py-2.5 text-sm outline-none border"
+                    style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 opacity-75">Quality</label>
+                  <select
+                    id="new-movie-quality"
+                    class="w-full rounded-xl px-2.5 py-2.5 text-sm outline-none border"
+                    style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                  >
+                    <option value="720p" class="text-black">720p</option>
+                    <option value="1080p" class="text-black">1080p</option>
+                    <option value="4K" class="text-black">4K</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 opacity-75">Size</label>
+                  <input
+                    id="new-movie-size"
+                    type="text"
+                    placeholder="1.5 GB"
+                    class="w-full rounded-xl px-3 py-2.5 text-sm outline-none border"
+                    style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 opacity-75">Poster Image URL</label>
+                <input
+                  id="new-movie-poster"
+                  type="url"
+                  placeholder="https://image.tmdb.org/t/p/w300/..."
+                  class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                  style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold mb-1 opacity-75">Movie / Download Link *</label>
+                <input
+                  id="new-movie-link"
+                  type="url"
+                  required
+                  placeholder="https://movieswood.cloud/..."
+                  class="w-full rounded-xl px-3.5 py-2.5 text-sm outline-none border"
+                  style="background: var(--pill-bg); border-color: var(--glass-border); color: var(--text-primary);"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="liquid-btn w-full py-3 rounded-2xl text-sm font-semibold text-white bg-sky-500 shadow-lg shadow-sky-500/25 cursor-pointer"
+              >
+                + Add Movie
+              </button>
+            </form>
+
+            <!-- List of user-added custom movies with delete option -->
+            <div id="custom-movies-wrapper" class="hidden pt-2 space-y-2 px-1">
+              <div class="h-px w-full opacity-15 bg-current mb-2"></div>
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Added by You</p>
+              <div id="custom-movies-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+    
+
+        <!-- Appearance Group -->
+        <div class="liquid-glass rounded-[26px] p-4 space-y-4">
+          <p class="text-xs font-bold uppercase tracking-wider px-1" style="color: var(--text-secondary);">Appearance</p>
+
+          <!-- Dark / Bright Mode Toggle Row -->
+          <div class="flex items-center justify-between gap-3 px-1">
+            <div>
+              <p class="text-sm font-semibold">Dark Mode</p>
+              <p class="text-xs" style="color: var(--text-secondary);">Switch between Obsidian Dark & Bright Pearl glass</p>
+            </div>
+            <button
+              id="switch-theme"
+              onclick="toggleTheme()"
+              class="ios-switch bg-slate-300 dark:bg-sky-500 shrink-0"
+              data-checked="true"
+              aria-label="Toggle Dark Mode"
+            >
+              <span class="ios-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Display & Motion Group -->
+        <div class="liquid-glass rounded-[26px] p-4 space-y-4">
+          <p class="text-xs font-bold uppercase tracking-wider px-1" style="color: var(--text-secondary);">Display & Motion</p>
+
+          <!-- 120Hz Smooth Animation Toggle -->
+          <div class="flex items-center justify-between gap-3 px-1">
+            <div>
+              <p class="text-sm font-semibold">120HZ refresh rate</p>
+              <p class="text-xs" style="color: var(--text-secondary);">Ultra-smooth GPU spring physics & blur</p>
+            </div>
+            <button
+              id="switch-120hz"
+              onclick="toggle120Hz()"
+              class="ios-switch bg-sky-500 shrink-0"
+              data-checked="true"
+              aria-label="Toggle 120Hz Animations"
+            >
+              <span class="ios-switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="h-px w-full opacity-15 bg-current"></div>
+
+          <!-- Compact Grid Spacing Toggle -->
+          <div class="flex items-center justify-between gap-3 px-1">
+            <div>
+              <p class="text-sm font-semibold">Cozy 2-Column Spacing</p>
+              <p class="text-xs" style="color: var(--text-secondary);">Toggle between cozy & tighter grid gap</p>
+            </div>
+            <button
+              id="switch-spacing"
+              onclick="toggleGridSpacing()"
+              class="ios-switch bg-sky-500 shrink-0"
+              data-checked="true"
+              aria-label="Toggle Grid Spacing">
+              <span class="ios-switch-thumb"></span>
+            </button>
+          </div>
+        </div>     
+      </section>
+    </main>
+
+    <!-- =================================================================
+         BOTTOM FLOATING LIQUID GLASS NAVIGATION DOCK
+         ================================================================= -->
+    <nav class="fixed bottom-4 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+      <div class="liquid-glass-strong pointer-events-auto relative rounded-full p-1.5 flex items-center gap-1 shadow-2xl shadow-black/25">
+        <!-- Liquid Sliding Active Indicator -->
+        <div
+          id="nav-indicator"
+          class="absolute top-1.5 bottom-1.5 left-1.5 rounded-full"
+          style="background: var(--accent-soft); border: 1px solid var(--glass-border);"
+        ></div>
+
+        <!-- Home Tab -->
+        <button
+          id="tab-home"
+          onclick="switchTab('home')"
+          class="relative z-10 px-6 py-2.5 rounded-full flex items-center gap-2 text-sm font-semibold cursor-pointer transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"></path>
+            <polyline points="9 21 9 12 15 12 15 21"></polyline>
+          </svg>
+          HOME
+        </button>
+
+        <!-- Settings Tab -->
+        <button
+          id="tab-settings"
+          onclick="switchTab('settings')"
+          class="relative z-10 px-6 py-2.5 rounded-full flex items-center gap-2 text-sm font-semibold cursor-pointer transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          SETTINGS
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =================================================================
+       JAVASCRIPT: MOVIES DATA, THEME, LIVE CLOCK, DYNAMIC ISLAND & UI
+       ================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------
+       EDIT YOUR MOVIES HERE:
+       - posterHref:   Link when user clicks the movie poster
+       - posterImg:    Image URL for the movie poster
+       - downloadHref: Direct download <a> href link
+       ------------------------------------------------------------------- */
+    const MOVIES = [
+      {
+        title: "Killer",
+        year: "2026",
+        genre: "",
+        quality: "1080p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ilJkKyzLyM0LfRnYb28mFviYG7s.jpg",
+        posterHref: "https://twister450.github.io/Killer-movie-download-500MB/",
+        downloadHref: "https://twister450.github.io/Killer-movie-download-500MB/"        
+      },  
+      {
+        title: "Nanna Kutty",
+        year: "2026",
+        genre: "",
+        quality: "1080p",
+        rating: "",
+        size: "2.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/6h0XuDkjNOTYpmdMop5nDrBREum.jpg",
+        posterHref: "https://twister450.github.io/Streaming450-1/",
+        downloadHref: "https://twister450.github.io/Streaming450-1/"        
+      },  
+      {
+        title: "O.M: Operation Mole",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/mDZvQNZbDe61PVkx6jTRWh1I4OQ.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=115ckuv",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=115ckuv"        
+      },  
+      {
+        title: "Ramayana: Rise of a Legend",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "2.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/vBQ7wks68OhJKlb3RnXSl2yXBXK.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=10m1dqo",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=10m1dqo"        
+      },  
+      {
+        title: "Sathyavan Savithiri",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "970 MB",
+        posterImg: "https://image.tmdb.org/t/p/w300/6CTZmOW9YrHxxaYjK56rB8DvefR.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=ojof1a",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=ojof1a"        
+      },  
+      {
+        title: "ENE Repeat",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/lyQW4uFvoHWBOYo3WWF3Ke57PPV.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=59bfc5",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=59bfc5"        
+      },  
+      {
+        title: "Bhogi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/iZohKbCpE79UcpfaieWzyk5Uu08.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=lpa3cn",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=lpa3cn"        
+      },  
+      {
+        title: "Mookuthi Amman 2",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/dNNzsstJeQxnESyH0hZcLGblLMz.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1vb8wq7",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1vb8wq7"        
+      },  
+      {
+        title: "Scene",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=ktc90v",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=ktc90v"        
+      },  
+      {
+        title: "Secret Soldier",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/5TxV3jkw5ILJMuyR7APFV39iOiF.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1s0gbcv",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1s0gbcv"        
+      },  
+      {
+        title: "Hanuman Ansh",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/as2Y3zGUa2IUS3uAx2sh6Ano3es.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=tbm54x",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=tbm54x"        
+      },  
+      {
+        title: "Aadarsha Kutumbam House No: 47 - AK47",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/icXcj5raB97nXpGU0AAwKZ9ZdYR.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1vsvrh3",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1vsvrh3"        
+      },  
+      {
+        title: "Garividi Lakshmi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/qhZ01fVnKZ39zSboOgHWZ648wxa.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1hptlk8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1hptlk8"        
+      },  
+      {
+        title: "Anumana Pakshi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/o4uWwldM7nrioWRnn1u0Tfc9RnF.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1qdwc6f",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1qdwc6f"        
+      },  
+      {
+        title: "Drones",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/k14luImbnzAhFZzqFKgvVrnOF4D.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=o9pe3v",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=o9pe3v"        
+      },  
+      {
+        title: "Mayookha",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/7DPJPa3IX8jgthqK8sSnENrVzhA.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1ba5nf6",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1ba5nf6"        
+      },  
+      {
+        title: "418",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/oaZFZQtqQFQOdSoaZanDeNQZc25.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=iuxvd7",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=iuxvd7"        
+      },  
+      {
+        title: "Crazy Kalyanam",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/dt6VT9GSCH6PSnTvngbF0IEnAho.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=22pzao",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=22pzao"        
+      },  
+      {
+        title: "#Cult",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/lU5R4437Dtgom9q5HVlt6ArxwcM.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=t8aeyd",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=t8aeyd"        
+      },  
+      {
+        title: "Kiku Chiranjeevi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/uAlTYjwLAX9VCP8mSbKDiKzkqcS.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1hckf4j",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1hckf4j"        
+      },  
+      {
+        title: "DNK",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/gi22AKV54XFUpbD06ROphN02A8a.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1ms00f2",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1ms00f2"        
+      },  
+      {
+        title: "Vibe",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/1K2cYaK42vcQkg1iITxF6xcbJrs.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=kts2oy",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=kts2oy"        
+      },  
+      {
+        title: "Ranabaali",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cXaCyYYbafVyMrs8rwKmxezBYPJ.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=m9ohzs",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=m9ohzs"        
+      },  
+      {
+        title: "Jailer 2",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ggksxezKElvrpiL8grnGFBTAueP.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1wa5qg7",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1wa5qg7"        
+      },  
+      {
+        title: "The Dark Heaven",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/xFr0Q7j2JmOwBJnvImIgTAWBk4U.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=8ee646",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=8ee646"        
+      },  
+      {
+        title: "Baa Baa Black Sheep",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ftvZc6tUyorOGcjLfPrttgiAUVJ.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=ub1rvo",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=ub1rvo"        
+      },  
+      {
+        title: "I'm Game",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/h1ezPKcMYv5FHbHDuHcZfTbWTY5.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=lsr59o",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=lsr59o"        
+      },  
+      {
+        title: "Thella Kaagitham",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/qDt0ZouigmSNZUFBfymK6hsO8Zi.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1bb0uhb",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1bb0uhb"        
+      },  
+      {
+        title: "Comrade Kalyan",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/pvRJWA4WnaoPeQ7Fs7G9P7EKu6h.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=vg06qc",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=vg06qc"        
+      },  
+      {
+        title: "Don't Trouble the Trouble",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/A0uqqpeLhGfOsW6muky7xvLd8Qf.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=ghh9i0",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=ghh9i0"        
+      },   
+      {
+        title: "Immortal",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/8Ev68TZqunJ31uvn7cbchALeDkn.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1b7741o",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1b7741o"        
+      },  
+      {
+        title: "SI Yugandhar",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/mIK5YnqQWKZxyQgaeDDVywUxNWo.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=28iqrd",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=28iqrd"        
+      },  
+      {
+        title: "Sigma",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/18Lhkc3nf92bY1cacQomXIqihhN.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=13fe8mq",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=13fe8mq"        
+      },  
+      {
+        title: "Dhoomakethu",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/kZCKwhUx7r9HRDqpGbavdMtd8f5.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=14gv6cm",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=14gv6cm"        
+      },  
+      {
+        title: "Dorothy",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/o3r5DmWhOKdFmeIUoRJj4CvCqOP.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1czsae6",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1czsae6"        
+      },  
+      {
+        title: "Naa Wife Missing",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cYCHjfZAZyodVpiznfUReKexLNp.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=jnmd3n",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=jnmd3n"        
+      },  
+      {
+        title: "The Paradise",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/smghVMoMWSIFi5dgIz4w1UIcEcY.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1p7r4g3",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1p7r4g3"        
+      },  
+      {
+        title: "Aasha",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/dZyMVwRhI0Y1ANDRM4sAk7P4hYC.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=narqn3",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=narqn3"        
+      },  
+      {
+        title: "Lenin Pandiyan",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/qhvvef3ayMfnuA4wQcPscC8em0A.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1c51oey",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1c51oey"        
+      },  
+      {
+        title: "Enna Vilai",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/NkklX4xp3BlLmlMT0LXehkStJZ.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1d9x4xh",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1d9x4xh"        
+      },  
+      {
+        title: "Vasudheva Sutham",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/A9zkREygwRMie4fvIXVU4O1nHrB.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=13rezww",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=13rezww"        
+      },  
+      {
+        title: "Epic - First Semester",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/vqt0fIHy8dkSpUtVcrN1NaaANl8.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=qrgkxj",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=qrgkxj"        
+      },  
+      {
+        title: "Khalifa: The Ruler",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.1 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cAl7uuRojdxysptYBj9Mg0czGmI.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=g65kz3",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=g65kz3"        
+      },  
+      {
+        title: "Maremma",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/bDaDOhXgsm7R2WUPuLUBhbOjayX.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1me1dl6",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1me1dl6"        
+      },  
+      {
+        title: "Mandaadi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cDFW9BI1PSqrBWu8W0ZoeUQivEM.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=4h2agz",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=4h2agz"        
+      },  
+      {
+        title: "Mahendragiri Varahi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/hYfu1SIE1wViNVPT0zdlqTwpPeb.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=xs1l7",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=xs1l7"        
+      },  
+      {
+        title: "Bethlehem Kudumba Unit",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/uaSZiH6yoGaVJcqzKtrfSkqDuHX.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=d3tfl3",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=d3tfl3"        
+      },  
+      {
+        title: "The India Story",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ocasYrRgkfKBdabKNPl8ttZuu7x.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1on37gm",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1on37gm"        
+      },  
+      {
+        title: "Romanchakam",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/p8NASLkwMuWJMzncvNViscP6hgj.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=7kr903",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=7kr903"        
+      },  
+      {
+        title: "Sardar 2",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/muGsRtsNrG1gnlF2fPYrBa4TGlr.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=wgarhf",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=wgarhf"        
+      },  
+      {
+        title: "Hangman",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "700 MB",
+        posterImg: "https://image.tmdb.org/t/p/w300/pVzmI2T8aSGoLxrXSec7wJqLbPi.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=auok5u",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=auok5u"        
+      },  
+      {
+        title: "Sattendru Maarudhu Vaanilai",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/tTgiNXkrg9LS6Qjvrnksev7ztIo.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=z5qytw",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=z5qytw"        
+      },  
+      {
+        title: "Ameer Log",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.1 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/t13xI4n9DBI8PgIX7QFWyOfJyS0.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=6vqpsz",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=6vqpsz"        
+      },  
+      {
+        title: "Mango Pachcha",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ho0aScFTUy02dy6wA9IqAF9RFTd.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=z8rsug",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=z8rsug"        
+      },  
+      {
+        title: "Agadha",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/jc8tGN6w8Gc6yGkELxfUZAYQqYz.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1xoygld",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1xoygld"        
+      },  
+      {
+        title: "Hi!",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/9Vgmpa0tcCzkbXf9AY0zXrai1oi.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=hqw6pl",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=hqw6pl"        
+      },  
+      {
+        title: "Ramba Oorvasi Menaka",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/V0y1fNv1LFCv3YuPqAu7S3AGhE.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1u5lfwa",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1u5lfwa"        
+      },  
+      {
+        title: "Karmakhya",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/sGVN0bh4xQtJIHiXFy2JyWVOiMd.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=pk3wt0",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=pk3wt0"        
+      },  
+      {
+        title: "Lust Stories 3",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/qbsuF8RazV42POTJLxItQ6Udd3n.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=cmk0xz",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=cmk0xz"        
+      },  
+      {
+        title: "Thudakkam",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/A8Y0QLNqaFvsergQe80tC6Nfa2k.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1catkqh",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1catkqh"        
+      },  
+      {
+        title: "Modha Rathri",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/lZiTSLDLIkW9YS6CWo8uaXZMcO6.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=6ikwp1",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=6ikwp1"        
+      },  
+      {
+        title: "Irumudi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/sPePQmJRKkB14sGjB7zBkLJkaTW.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=9eue2a",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=9eue2a"        
+      },  
+      {
+        title: "Hushar Pittalu",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cjmuneS7Z07dYzY9eDwkIT1sntC.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=esfg06",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=esfg06"        
+      },  
+      {
+        title: "Vishwanath & Sons",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/mLsvCffzpxxDwC7yVLJSLLjgzoq.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=6t7z14",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=6t7z14"        
+      },  
+      {
+        title: "Sathi Leelavathi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/7lRCDsm8vTA8VIdfkDXEe4UK70C.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1qvps0g",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1qvps0g"        
+      },    
+      {
+        title: "Bad Boy Karthik",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/uApbYo8FnHRNFCqvruo9wfQtyC6.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1bbp24r",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1bbp24r"        
+      },  
+      {
+        title: "Biker",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cKuFTk3qqrASg2nopJwDdeAroeF.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1gm7jx8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1gm7jx8"        
+      },  
+      {
+        title: "Patriot",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/5LHrtudEt6Mh6VlfGHoYqqjVOHV.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=bwbtc4",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=bwbtc4"        
+      },  
+      {
+        title: "Mareechika",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/huPugRFCfwTrJSN09B5Z4BKssye.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=7nkivk",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=7nkivk"        
+      },  
+      {
+        title: "Mollywood Times",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "2.1 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/zUBCBtMsQ8dxnhJhhng4C8U80IU.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=hgnab9",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=hgnab9"        
+      },  
+      {
+        title: "Blast",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ho824aZtnBzE6FuJRn2znQCq4qQ.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1v6sm6f",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1v6sm6f"        
+      },  
+      {
+        title: "Kara",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/uIrFdMWlJFdc1jPBP9bxeaISCDj.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=4fxny8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=4fxny8"        
+      },  
+      {
+        title: "Cheekatilo",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/pO86EjZb7QyGYk5RW4Xm4UWe5Uv.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=ms9lik",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=ms9lik"        
+      },  
+      {
+        title: "Peddi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/kJAJNNBYlbqAcpTDxBNnaILSMTy.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=a4ao83",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=a4ao83"        
+      },  
+      {
+        title: "Dacoit",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "6.3",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/lbrnJY7E0a9xxgj2cotNp6YI4dz.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=19zgc3t",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=19zgc3t"        
+      },  
+      {
+        title: "Love Insurance Kompany",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/1IIUWMKzNVvI6YJX8BKE6EJ9bVd.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=vwzygt",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=vwzygt"        
+      },  
+      {
+        title: "Papam Prathap",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/3yyw0fSAPlrQlAWGAtBXt93YxRe.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=qpgecd",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=qpgecd"        
+      },  
+      {
+        title: "29",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/aQZ4OxzaYTN7cRN7fALi9BhPucp.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1m5h4mm",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1m5h4mm"        
+      },  
+      {
+        title: "Barabar Premistha",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=gsn0k8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=gsn0k8"        
+      },  
+      {
+        title: "Jetlee",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/wNqDTEXvDNNFD1aWYNou4uuDoPq.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1sdjl7w",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1sdjl7w"        
+      },  
+      {
+        title: "Mukhbir: The Story of a Spy - The Movie",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/xFLk1LmfnZdWxjAb35KU32l5Ikj.jpg",
+        posterHref:"https://movieswood.cloud/telugu1/rating.php?f=dm3sp8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=dm3sp8"        
+      },  
+      {
+        title: "Parimala and Co",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/vN2TOTKin83av7hwYnwAKSd3EG8.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=zw9hr1",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=zw9hr1"        
+      },  
+      {
+        title: "Raakaasa",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/x7zwiuC1HTw5XGZ5JrOwF9uFqRy.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=k5wp0h",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=k5wp0h"        
+      },  
+      {
+        title: "Gaayapadda Simham",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/dx40U1uLHwBpdbVxIMC57jyIAaf.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=89pj45",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=89pj45"        
+      },  
+      {
+        title: "Karuppu",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/4KZXlZ5tTT6ghbW77gS4hSLkCd7.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1xv3373",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1xv3373"        
+      },  
+      {
+        title: "Dhurandhar: The Revenge",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "2.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/dI7CjJA4cC92UcKMBnCh5BTDHVQ.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=nucs5f",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=nucs5f"        
+      },  
+      {
+        title: "Faces",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/ivxAwfGN50pRLAueIrjuMaMuhdx.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=8tcvri",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=8tcvri"        
+      },  
+      {
+        title: "Thank You Subbarao",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/6t6VmFfHrVBBwY635KLnhTKbERM.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=yy0tqg",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=yy0tqg"        
+      },  
+      {
+        title: "The Kerala Story 2 Goes Beyond",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/97jAFQcAnspd416cupbAbGMNT9z.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1t9f90v",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1t9f90v"        
+      },  
+      {
+        title: "Vaazha II",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "2.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/1yLZ7kExd0UGGbaZW4LxmYD4OIf.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1g8at39",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1g8at39"        
+      },  
+      {
+        title: "Razor",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/la5XLMTI7HpzEdrWAZe5vMtyGqt.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=wbdywo",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=wbdywo"        
+      },  
+      {
+        title: "Trikala: Script of God",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/c10lFyPXqQfoN0UgY1w58YsdDI6.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1lmqzv",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1lmqzv"        
+      },  
+      {
+        title: "Sing Geetham",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/2UVWJ0zkPzuUlKHs7ZaTfQ2GLpk.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=zqaju9",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=zqaju9"        
+      },  
+      {
+        title: "Carmeni Selvam",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.1 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/z56qMXMi7b0XnDAgj0jyzmpVKMd.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=4xmaii",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=4xmaii"        
+      },  
+      {
+        title: "Unmadham",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/hDpHlnupMglK84UZWQfXfRQ6kfb.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=bdplby",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=bdplby"        
+      },  
+      {
+        title: "G.D.N",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/f4CJS8MgxHalhCNQQCoHNN7wD0b.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1d1144y",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1d1144y"        
+      },  
+      {
+        title: "Gandhari",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/hCHei97aPYCCsh4vicz9X0wmdFV.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=10z9sno",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=10z9sno"        
+      },  
+      {
+        title: "Kaa - The Forest",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/awOmezCjTcdyjesrzowHIRYUUbE.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=f8wynp",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=f8wynp"        
+      },  
+      {
+        title: "DC",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/k9AwqfQ9wYtaGew8oZh6GBouvO2.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=67fyd8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=67fyd8"        
+      },  
+      {
+        title: "Korean Kanakaraju",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/cl35nsSE0zDvIrvFewLtM748SBf.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1j49lxh",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1j49lxh"        
+      },  
+      {
+        title: "Pallaburusu",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/sZsHYS3ckPoSUBnEB5J3CiE3oBV.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=17i034y",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=17i034y"        
+      },  
+      {
+        title: "KJQ King Jackie Queen",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "🎬",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1ht9dyh",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1ht9dyh"        
+      },  
+      {
+        title: "Newton's 3rd Law",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/xwktbz1EQrNTJVNkbXFrycBCIj4.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=11gvgof",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=11gvgof"        
+      },  
+      {
+        title: "I, Nobody",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "2.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/qFJl3w9KpVXpfZ3rpmv7p0UYZkP.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1aqahdl",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1aqahdl"        
+      },  
+      {
+        title: "Jana Nayagan",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/jt8pfSIdi47YpFMMWVRr8w5u2S0.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1ibuip8",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1ibuip8"        
+      },  
+      {
+        title: "Chennai Love Story",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/hACM25xigqIYeRgylB0epf34hmk.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=ccsufa",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=ccsufa"        
+      },  
+      {
+        title: "Raja The Raja",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/nCQrLnrmQsZgGA1t8V8DfT7C39B.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1oiqldt",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1oiqldt"        
+      },  
+      {
+        title: "Srinivasa Mangapuram",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.5 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/7KnqSoNWrmPSSatvAnIGrTmJS3Q.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1oxwh20",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1oxwh20"        
+      },  
+      {
+        title: "Forest Guard",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/3zvR631lTyhX7wCp5Jr74HerT1I.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=cbcpgq",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=cbcpgq"        
+      },  
+      {
+        title: "Uyir",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/r512xdTd9aXjpIxjY2JlhvJYvIb.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=kbf87x",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=kbf87x"        
+      },  
+      {
+        title: "Pallichattambi",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.9 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/pEzXdyJhdWc2msM0oBC9N8pKtMY.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1st0ics",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1st0ics"        
+      },  
+      {
+        title: "Purushaha",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.3 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/s1G8Fvpd03k30WoHHpzzhpfVf3I.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=nwq3q2",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=nwq3q2"        
+      },  
+      {
+        title:"Vanda Devullu",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/r9mX5R4jsrospJlWrOE8WqzktnH.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1nq024z",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1nq024z"        
+      },  
+      {
+        title: "M.R.P (Neekentha Naakentha)",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.2 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/yNf3kFRSO7ojLDJUA5iOtHYPLQF.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1vobby6",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1vobby6"        
+      },  
+      {
+        title: "Idhayam Murali",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/xeb6080yZcKijIoXc1YxOU5A2Gb.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1ffpcaq",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1ffpcaq"        
+      },  
+      {
+        title: "Lenin",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/rAHQviBq8Fxi20hNtHPGLnr4L0f.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=i2y5x7",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=i2y5x7"        
+      },  
+      {
+        title: "Deewana",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.4 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/3QkUCZep8cWBcu3982OrYitb9L1.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=13hhbi4",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=13hhbi4"        
+      },  
+      {
+        title: "Love Oh Love",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating:  "",
+        size: "1.0 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/o6O7sNFE59Zd3LIS2T45e1mt4Q9.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=1850th5",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1850th5"        
+      },
+      {
+        title: "Balan - The Boy",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.6 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/boKxdR9tgXfkazf6yWgiDdleBy0.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=132uvi0",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=132uvi0"
+      },
+      {
+        title: "Rao Bahadur",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/9hzKAJImKEHBz0vnF5EazPMA8D4.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=7ugrr2",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=7ugrr2"
+      },
+      {
+        title: "Nagabandham: The Secret Treasure",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.8 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/wQ4ZL35IiuxzPCijqJHEKVe72YB.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=t94ff",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=t94ff"
+      },
+      {
+        title: "Ek Din",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating:"",
+        size: "1.1 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/1AZVVsTAH4DoeaJMVsxiRyAEB76.jpg",
+        posterHref:"https://movieswood.cloud/telugu1/rating.php?f=1wq05bx",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=1wq05bx"
+      },
+      {
+        title: "Maa Inti Bangaram",
+        year: "2026",
+        genre: "",
+        quality: "720p",
+        rating: "",
+        size: "1.7 GB",
+        posterImg: "https://image.tmdb.org/t/p/w300/v8JvcEmBfszcvEzwlB8FN1aPVaK.jpg",
+        posterHref: "https://movieswood.cloud/telugu1/rating.php?f=5tmclg",
+        downloadHref: "https://movieswood.cloud/telugu1/rating.php?f=5tmclg"
+      }
+    ];
+
+    const CATEGORIES = [];
+    let activeCategory = "All";
+    let searchQuery = "";
+    let islandTimeout = null;
+    let is120Hz = true;
+    let cozySpacing = true;
+
+    /* -------------------------------------------------------------------
+       1. LIVE CLOCK (iOS Status Bar)
+       ------------------------------------------------------------------- */
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const displayHour = hours % 12 || 12;
+      document.getElementById('live-clock').textContent = `${displayHour}:${minutes}`;
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    /* -------------------------------------------------------------------
+       2. DYNAMIC ISLAND LIQUID ANIMATION & TOASTS
+       ------------------------------------------------------------------- */
+    function showIslandToast(text, dotColor = '#38bdf8', widthPx = 195, duration = 2300) {
+      const island = document.getElementById('dynamic-island');
+      const label = document.getElementById('island-text');
+      const dot = document.getElementById('island-dot');
+
+      clearTimeout(islandTimeout);
+      island.style.width = `${widthPx}px`;
+      island.style.height = '32px';
+      dot.style.backgroundColor = dotColor;
+      label.textContent = text;
+
+      islandTimeout = setTimeout(() => {
+        island.style.width = '104px';
+        island.style.height = '28px';
+        dot.style.backgroundColor = is120Hz ? '#34d399' : '#fbbf24';
+        label.textContent = is120Hz ? '120Hz' : '60Hz';
+      }, duration);
+    }
+
+    function toggleIslandInfo() {
+      const isDark = document.documentElement.classList.contains('dark');
+      showIslandToast(`${isDark ? 'Dark' : 'Bright'} • ${is120Hz ? '120Hz Smooth' : 'Standard'}`, '#34d399', 180, 1800);
+    }
+
+    function triggerDownloadToast(movieTitle) {
+      showIslandToast(`Downloading ${movieTitle}`, '#38bdf8', 220, 2600);
+    }
+
+    /* -------------------------------------------------------------------
+       3. THEME SWITCHING (Dark / Bright Mode + localStorage)
+       ------------------------------------------------------------------- */
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const switchBtn = document.getElementById('switch-theme');
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        if (switchBtn) switchBtn.setAttribute('data-checked', 'true');
+      } else {
+        html.classList.remove('dark');
+        if (switchBtn) switchBtn.setAttribute('data-checked', 'false');
+      }
+      localStorage.setItem('liquidcine-theme', mode);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      applyTheme(next);
+      showIslandToast(next === 'dark' ? 'Dark Glass Mode' : 'Bright Glass Mode', next === 'dark' ? '#a78bfa' : '#f59e0b', 175, 1600);
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('liquidcine-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    /* -------------------------------------------------------------------
+       4. SETTINGS TOGGLES (120Hz Motion & Grid Spacing)
+       ------------------------------------------------------------------- */
+    function toggle120Hz() {
+      is120Hz = !is120Hz;
+      const btn = document.getElementById('switch-120hz');
+      btn.setAttribute('data-checked', String(is120Hz));
+      btn.classList.toggle('bg-sky-500', is120Hz);
+      btn.classList.toggle('bg-slate-300', !is120Hz);
+      document.body.classList.toggle('reduced-motion', !is120Hz);
+      showIslandToast(is120Hz ? '120Hz Liquid Enabled' : 'Standard 60Hz Mode', is120Hz ? '#34d399' : '#fbbf24', 185, 1800);
+    }
+
+    function toggleGridSpacing() {
+      cozySpacing = !cozySpacing;
+      const btn = document.getElementById('switch-spacing');
+      const grid = document.getElementById('movie-grid');
+      btn.setAttribute('data-checked', String(cozySpacing));
+      btn.classList.toggle('bg-sky-500', cozySpacing);
+      btn.classList.toggle('bg-slate-300', !cozySpacing);
+      grid.className = cozySpacing ? 'grid grid-cols-2 gap-3.5 sm:gap-4' : 'grid grid-cols-2 gap-2.5';
+      showIslandToast(cozySpacing ? 'Cozy Grid Spacing' : 'Compact Grid Spacing', '#38bdf8', 180, 1600);
+    }
+
+    /* -------------------------------------------------------------------
+       5. NAVIGATION DOCK WITH LIQUID SLIDING INDICATOR
+       ------------------------------------------------------------------- */
+    function updateNavIndicator(tabName) {
+      const btn = document.getElementById(`tab-${tabName}`);
+      const indicator = document.getElementById('nav-indicator');
+      if (!btn || !indicator) return;
+      indicator.style.width = `${btn.offsetWidth}px`;
+      indicator.style.transform = `translateX(${btn.offsetLeft - 6}px)`;
+    }
+
+    function switchTab(tabName) {
+      const home = document.getElementById('view-home');
+      const settings = document.getElementById('view-settings');
+
+      if (tabName === 'home') {
+        settings.classList.add('view-hidden');
+        home.classList.remove('view-hidden');
+        showIslandToast('Home', '#38bdf8', 110, 1000);
+      } else {
+        home.classList.add('view-hidden');
+        settings.classList.remove('view-hidden');
+        showIslandToast('Settings', '#a78bfa', 120, 1000);
+      }
+
+      document.getElementById('tab-home').style.color = tabName === 'home' ? 'var(--accent)' : 'var(--text-secondary)';
+      document.getElementById('tab-settings').style.color = tabName === 'settings' ? 'var(--accent)' : 'var(--text-secondary)';
+      updateNavIndicator(tabName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* -------------------------------------------------------------------
+       6. RENDER FILTER CHIPS & 2-COLUMN MOVIE GRID
+       ------------------------------------------------------------------- */
+    function renderChips() {
+      const container = document.getElementById('filter-chips');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="liquid-btn shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+              active
+                ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25'
+                : 'liquid-glass'
+            }"
+            style="${active ? '' : 'color: var(--text-secondary);'}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderChips();
+      renderMovies();
+    }
+
+    function renderMovies() {
+      const grid = document.getElementById('movie-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('movie-count');
+
+      const filtered = MOVIES.filter((m) => {
+        const matchesCat =
+          activeCategory === 'All' ||
+          m.genre === activeCategory ||
+          m.quality.includes(activeCategory);
+        const q = searchQuery.toLowerCase();
+        const matchesSearch =
+          m.title.toLowerCase().includes(q) ||
+          m.genre.toLowerCase().includes(q) ||
+          m.quality.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'movie' : 'movies'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((movie, index) => `
+        <article
+          class="movie-card liquid-glass rounded-[24px] p-2.5 flex flex-col gap-2.5 animate-spring-up"
+          style="animation-delay: ${index * 0.055}s;"
+        >
+          <!-- Movie Poster wrapped in direct <a href> link -->
+          <a
+            href="${movie.posterHref}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="relative block aspect-[2/3] w-full rounded-[18px] overflow-hidden bg-slate-900/40"
+            title="Open poster link for ${movie.title}"
+          >
+            <img
+              src="${movie.posterImg}"
+              onerror="this.src='https://placehold.co/400x600/0f172a/38bdf8?text=${encodeURIComponent(movie.title)}'"
+              alt="${movie.title} poster"
+              loading="lazy"
+              class="poster-img w-full h-full object-cover"
+            />
+            <!-- Subtle Quality & Rating Overlay Badges -->
+            <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-[10px] font-bold text-white border border-white/15">
+              ${movie.quality}
+            </div>
+            <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-[10px] font-semibold text-amber-300 flex items-center gap-1 border border-white/15">
+               ${movie.rating}
+            </div>
+          </a>
+
+          <!-- Movie Meta -->
+          <div class="px-1 flex-1">
+            <h4 class="text-sm font-bold leading-snug line-clamp-1">${movie.title}</h4>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">
+              ${movie.year} • ${movie.size}
+            </p>
+          </div>
+
+          <!-- Dedicated Download <a> href Link Button ONLY -->
+          <a
+            href="${movie.downloadHref}"
+            download
+            onclick="triggerDownloadToast('${movie.title.replace(/'/g, "\\'")}')"
+            class="liquid-btn w-full py-2.5 rounded-[14px] text-xs font-semibold flex items-center justify-center gap-1.5"
+            style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--glass-border);"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download
+          </a>
+        </article>
+      `).join('');
+    }
+
+    // Search listener
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderMovies();
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      renderChips();
+      renderMovies();
+      switchTab('home');
+    });
+
+    // Keep nav indicator aligned on resize
+    window.addEventListener('resize', () => {
+      const isSettingsOpen = !document.getElementById('view-settings').classList.contains('view-hidden');
+      updateNavIndicator(isSettingsOpen ? 'settings' : 'home');
+    });
+  
+      /* -------------------------------------------------------------------
+       7. ADD MOVIE LINK (Saved in localStorage)
+       ------------------------------------------------------------------- */
+    const CUSTOM_MOVIES_KEY = 'streaming450-custom-movies';
+
+    function loadCustomMovies() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CUSTOM_MOVIES_KEY) || '[]');
+        if (Array.isArray(saved) && saved.length > 0) {
+          MOVIES.unshift(...saved);
+        }
+        renderCustomMoviesList(saved);
+      } catch (e) {
+        console.error('Failed to load custom movies:', e);
+      }
+    }
+
+    function renderCustomMoviesList(customMovies) {
+      const wrapper = document.getElementById('custom-movies-wrapper');
+      const list = document.getElementById('custom-movies-list');
+      if (!wrapper || !list) return;
+
+      if (!customMovies || customMovies.length === 0) {
+        wrapper.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      list.innerHTML = customMovies.map((m, idx) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs" style="background: var(--pill-bg);">
+          <div class="min-w-0">
+            <p class="font-semibold truncate">${m.title}</p>
+            <p class="opacity-65">${m.year} • ${m.quality}${m.size ? ' • ' + m.size : ''}</p>
+          </div>
+          <button
+            type="button"
+            onclick="deleteCustomMovie(${idx})"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-semibold cursor-pointer"
+          >
+            Remove
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleAddMovie(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-movie-title').value.trim();
+      const year = document.getElementById('new-movie-year').value.trim() || '2026';
+      const quality = document.getElementById('new-movie-quality').value || '720p';
+      const size = document.getElementById('new-movie-size').value.trim() || '1.5 GB';
+      const posterImg = document.getElementById('new-movie-poster').value.trim();
+      const link = document.getElementById('new-movie-link').value.trim();
+
+      if (!title || !link) return;
+
+      const newMovie = {
+        title,
+        year,
+        genre: "",
+        quality,
+        rating: "",
+        size,
+        posterImg,
+        posterHref: link,
+        downloadHref: link
+      };
+
+      const saved = JSON.parse(localStorage.getItem(CUSTOM_MOVIES_KEY) || '[]');
+      saved.unshift(newMovie);
+      localStorage.setItem(CUSTOM_MOVIES_KEY, JSON.stringify(saved));
+
+      MOVIES.unshift(newMovie);
+      renderMovies();
+      renderCustomMoviesList(saved);
+      document.getElementById('add-movie-form').reset();
+      document.getElementById('new-movie-year').value = '2026';
+      showIslandToast(`Added ${title}`, '#34d399', 200, 2200);
+    }
+
+    function deleteCustomMovie(index) {
+      const saved = JSON.parse(localStorage.getItem(CUSTOM_MOVIES_KEY) || '[]');
+      const [removed] = saved.splice(index, 1);
+      localStorage.setItem(CUSTOM_MOVIES_KEY, JSON.stringify(saved));
+
+      if (removed) {
+        const movieIdx = MOVIES.findIndex(
+          (m) => m.title === removed.title && m.downloadHref === removed.downloadHref
+        );
+        if (movieIdx !== -1) MOVIES.splice(movieIdx, 1);
+      }
+
+      renderMovies();
+      renderCustomMoviesList(saved);
+      showIslandToast('Movie removed', '#f59e0b', 160, 1600);
+    }
+
+    // Load saved custom movies immediately on startup
+    loadCustomMovies();
+    renderMovies();
+    
+  </script>
+  <script>
+    /* -------------------------------------------------------------------
+       ADMIN PIN LOCK FOR ADD MOVIE LINK
+       ------------------------------------------------------------------- */
+    const ADMIN_PIN = "1234"; // Change this PIN to whatever you want
+
+    function unlockSettings() {
+      const input = document.getElementById('admin-pin-input');
+      const error = document.getElementById('pin-error-msg');
+      const lockScreen = document.getElementById('settings-lock-screen');
+      const content = document.getElementById('settings-content');
+      const lockBtn = document.getElementById('btn-lock-settings');
+
+      if (input.value === ADMIN_PIN) {
+        error.classList.add('hidden');
+        lockScreen.classList.add('hidden');
+        content.classList.remove('hidden');
+        lockBtn.classList.remove('hidden');
+        input.value = '';
+        if (typeof showIslandToast === 'function') {
+          showIslandToast('Admin Unlocked', '#34d399', 165, 1600);
+        }
+      } else {
+        error.classList.remove('hidden');
+        input.value = '';
+        if (typeof showIslandToast === 'function') {
+          showIslandToast('Wrong PIN', '#f43f5e', 130, 1400);
+        }
+      }
+    }
+
+    function lockSettings() {
+      document.getElementById('settings-lock-screen').classList.remove('hidden');
+      document.getElementById('settings-content').classList.add('hidden');
+      document.getElementById('btn-lock-settings').classList.add('hidden');
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('pin-error-msg').classList.add('hidden');
+      if (typeof showIslandToast === 'function') {
+        showIslandToast('Settings Locked', '#fbbf24', 155, 1400);
+      }
+    }
+  </script>
+</body>
+</html>
